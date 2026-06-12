@@ -1,0 +1,4 @@
+method,frames,pixels,mae,rmse,absrel,delta_1p05,delta_1p10,delta_1p25,method_id
+M0 pretrained,979,298282115,0.01698,0.06681,0.00803,0.98693,0.99080,0.99507,M0_pretrained_observed_partial2d_s20
+M1 Birmingham D2,979,298282115,0.01920,0.06939,0.00893,0.98217,0.98860,0.99439,M1_D2_observed_partial2d_s20
+M2 ScanNet adapt,979,298282115,0.01466,0.05350,0.00666,0.99019,0.99364,0.99688,M2_observed_partial2d_s20_e2

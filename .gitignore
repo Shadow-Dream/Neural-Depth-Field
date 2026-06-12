@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+outputs/
+workspace/
+checkpoints/
+*.ckpt
+*.pt
+*.pth
+*.npy
+*.npz
+*.ply
+*.las
+*.laz
