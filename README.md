@@ -8,11 +8,15 @@ This repository contains the paper-release scripts for:
 - ScanNet cross-dataset generalization with all-view 3D heldout masks and partial-view 2D heldout masks;
 - evaluation tables, manifests, and lightweight result previews.
 
-Large checkpoints and dense completion arrays are hosted on Hugging Face:
+The Birmingham finetuned checkpoint is hosted on Hugging Face:
 
 ```bash
-huggingface-cli download Behavia/NeuralDepthField --local-dir checkpoints_and_results
+huggingface-cli download Behavia/NeuralDepthField \
+  checkpoints/birmingham/d2_overlap_consistency_epoch015.ckpt \
+  --local-dir checkpoints_and_results
 ```
+
+ScanNet checkpoints are intentionally not uploaded because the per-scene finetunes are tens of GB even for a single protocol. The release keeps the ScanNet preprocessing, training, evaluation scripts, and paper tables in GitHub.
 
 ## Repository Layout
 
@@ -54,11 +58,42 @@ Validated training environments:
 - Local smoke machine: Python `/data/clawdex-cityrepair/envs/infinidepth-py310/bin/python`, PyTorch `2.5.1+cu121`, RTX 4090.
 - Pro 6000 training machine: Python `/data/data_jyz/uav/envs/infinidepth-py312-cu128/bin/python`, PyTorch `2.11.0+cu128`, RTX PRO 6000 Blackwell.
 
-The Pro 6000 environment is the canonical environment for the released ScanNet finetunes. Prefer independent single-GPU jobs on available GPUs and run scene/ablation variants in parallel when memory and I/O allow it.
+The Pro 6000 environment is the canonical environment for the Birmingham checkpoint and ScanNet finetuning runs. Prefer independent single-GPU jobs on available GPUs when collecting per-scene ScanNet experiments.
 
-## Data
+## Birmingham Result
 
-Birmingham artifacts are released as generated completion arrays and previews on Hugging Face. ScanNet uses the 2D ScanNet layout:
+The Birmingham release checkpoint is:
+
+```text
+checkpoints/birmingham/d2_overlap_consistency_epoch015.ckpt
+```
+
+It is the InfiniDepth depth-sensor model finetuned on Birmingham satellite RGB-D windows with overlap consistency. The final full-scene completion run used this checkpoint and processed:
+
+| Quantity | Value |
+| --- | ---: |
+| Processed windows | 1,520 |
+| Batches | 254 |
+| GPUs | 6 |
+| Prompt points per window | 1,500 |
+| Original invalid pixels | 9,124,004 |
+| KNN prefilled pixels | 1,407,048 |
+| Remaining target pixels after KNN prefill | 13,474,897 |
+| Filled target pixels | 13,474,897 |
+| Unfilled target pixels | 0 |
+
+Preview artifacts included in this repository:
+
+- `results/birmingham/01_global_raw_vs_completed.png`
+- `results/birmingham/completed_height_preview_1_8.png`
+- `results/birmingham/sample00_srcwin0327_r09216_11264_c08448_10496_original_raw_2048.png`
+- `results/birmingham/sample00_srcwin0327_r09216_11264_c08448_10496_sliding_completed_2048.png`
+
+The dense full-resolution Birmingham RGB-D arrays are not committed to GitHub. The release scripts record the exact local output paths used to generate them.
+
+## ScanNet Workflow
+
+ScanNet uses the 2D ScanNet layout:
 
 ```text
 scannet_2d/
@@ -78,8 +113,6 @@ disparity = 1.0 / depth_m
 
 RGB is resized/aligned to depth resolution before InfiniDepth training/evaluation.
 
-## ScanNet Workflow
-
 ```bash
 python scripts/scannet/01_build_scannet_frame_manifest.py
 python scripts/scannet/02_generate_scannet_3d_heldout_masks.py
@@ -93,65 +126,38 @@ python scripts/scannet/06_make_paper_tables.py
 python scripts/scannet/07_make_artifact_manifest.py
 ```
 
-M0 and M1 are completed baselines. The ScanNet release focuses on M2 per-scene finetuning and the consistency-loss ablation.
+## ScanNet Results
 
-## Main Results
+The ScanNet comparison reports the original InfiniDepth checkpoint and per-scene ScanNet finetuning. Birmingham-finetuned weights are not used as a ScanNet baseline because that cross-domain checkpoint is not a meaningful comparison for indoor RGB-D scans.
 
-### ScanNet All-View 3D Heldout
+### All-View 3D Heldout
 
-### ScanNet all-view 3D heldout generalization.
-
-Source: `outputs/scannet/ndf_generalization_v1/eval_heldout_v1/scene_matched_s20_clean_m2frames_compare/summary.csv`
-
-Note: All methods are evaluated on the same 348 frames and 2,132,435 heldout pixels.
+All methods are evaluated on the same 348 frames and 2,132,435 heldout pixels.
 
 | Method | Frames | Pixels | MAE ↓ | RMSE ↓ | AbsRel ↓ | δ<1.05 ↑ | δ<1.10 ↑ | δ<1.25 ↑ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| M0 pretrained | 348 | 2132435 | 0.01196 | 0.04322 | 0.00757 | 0.98895 | 0.99159 | 0.99478 |
-| M1 Birmingham D2 | 348 | 2132435 | 0.01265 | 0.04208 | 0.00804 | 0.98555 | 0.99053 | 0.99465 |
-| M2 ScanNet adapt | 348 | 2132435 | 0.00993 | 0.03510 | 0.00609 | 0.99216 | 0.99456 | 0.99706 |
+| InfiniDepth pretrained | 348 | 2132435 | 0.01196 | 0.04322 | 0.00757 | 0.98895 | 0.99159 | 0.99478 |
+| ScanNet per-scene finetuned | 348 | 2132435 | 0.00993 | 0.03510 | 0.00609 | 0.99216 | 0.99456 | 0.99706 |
 
+### Partial-View Fixed 2D Heldout
 
-### ScanNet Partial-View Fixed 2D Heldout
-
-### ScanNet partial-view fixed 2D heldout generalization.
-
-Source: `outputs/scannet/ndf_generalization_v1/eval_heldout_v1/scene_matched_partial2d_s20_m2frames_compare/summary.csv`
-
-Note: All methods are evaluated on the same 499 frames and 11,148,771 heldout pixels.
+All methods are evaluated on the same 499 frames and 11,148,771 heldout pixels.
 
 | Method | Frames | Pixels | MAE ↓ | RMSE ↓ | AbsRel ↓ | δ<1.05 ↑ | δ<1.10 ↑ | δ<1.25 ↑ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| M0 pretrained | 499 | 11148771 | 0.02837 | 0.07186 | 0.01274 | 0.97331 | 0.98349 | 0.99131 |
-| M1 Birmingham D2 | 499 | 11148771 | 0.03650 | 0.07625 | 0.01623 | 0.95094 | 0.97703 | 0.99074 |
-| M2 ScanNet adapt | 499 | 11148771 | 0.02489 | 0.05982 | 0.01085 | 0.97692 | 0.98682 | 0.99428 |
+| InfiniDepth pretrained | 499 | 11148771 | 0.02837 | 0.07186 | 0.01274 | 0.97331 | 0.98349 | 0.99131 |
+| ScanNet per-scene finetuned | 499 | 11148771 | 0.02489 | 0.05982 | 0.01085 | 0.97692 | 0.98682 | 0.99428 |
 
+### Consistency Ablation
 
-### ScanNet Consistency Ablation
-
-### ScanNet all-view 3D heldout consistency ablation.
-
-Source: `outputs/scannet/ndf_generalization_v1/eval_heldout_v1/scene_matched_s20_consistency_w005_compare/summary.csv`
-
-Note: Both variants use the same 348 frames and 2,132,435 heldout pixels.
+Both variants use the same 348 frames and 2,132,435 all-view 3D heldout pixels.
 
 | Method | Frames | Pixels | MAE ↓ | RMSE ↓ | AbsRel ↓ | δ<1.05 ↑ | δ<1.10 ↑ | δ<1.25 ↑ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| M2 masked-only | 348 | 2132435 | 0.00993 | 0.03510 | 0.00609 | 0.99216 | 0.99456 | 0.99706 |
-| M2 + consistency | 348 | 2132435 | 0.00998 | 0.03496 | 0.00607 | 0.99181 | 0.99444 | 0.99697 |
+| ScanNet finetuned, random-mask supervision | 348 | 2132435 | 0.00993 | 0.03510 | 0.00609 | 0.99216 | 0.99456 | 0.99706 |
+| ScanNet finetuned + multiview consistency | 348 | 2132435 | 0.00998 | 0.03496 | 0.00607 | 0.99181 | 0.99444 | 0.99697 |
 
-
-The current consistency loss is a mixed ablation: it slightly improves RMSE/AbsRel but is not uniformly better on MAE and delta metrics.
-
-## Birmingham Release Artifacts
-
-The Hugging Face release includes:
-
-- Birmingham D2 finetuned checkpoint: `checkpoints/birmingham/d2_overlap_consistency_epoch015.ckpt`
-- completed full-resolution RGB: `results/birmingham/completed_rgb/rgb_canvas.png`
-- completed metric depth: `results/birmingham/completed_depth/stage3_d2_fixed_window_completed_depth_m.npy`
-- completed metric height: `results/birmingham/completed_height/stage3_d2_fixed_window_completed_height_m.npy`
-- completion summary and preview images.
+The current consistency loss is a mixed ablation: it slightly improves RMSE and AbsRel, but is not uniformly better on MAE and delta metrics.
 
 ## Citation
 
