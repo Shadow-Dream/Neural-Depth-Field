@@ -1,4 +1,3 @@
 method,frames,pixels,mae,rmse,absrel,delta_1p05,delta_1p10,delta_1p25,method_id
-M0 pretrained,348,2132435,0.01196,0.04322,0.00757,0.98895,0.99159,0.99478,M0_pretrained_s20_matched_clean
-M1 Birmingham D2,348,2132435,0.01265,0.04208,0.00804,0.98555,0.99053,0.99465,M1_D2_s20_matched_clean
-M2 ScanNet adapt,348,2132435,0.00993,0.03510,0.00609,0.99216,0.99456,0.99706,M2_clean_masked_only_s20_e2
+InfiniDepth pretrained,348,2132435,0.01196,0.04322,0.00757,0.98895,0.99159,0.99478,M0_pretrained_s20_matched_clean
+ScanNet per-scene finetuned,348,2132435,0.00993,0.03510,0.00609,0.99216,0.99456,0.99706,M2_clean_masked_only_s20_e2

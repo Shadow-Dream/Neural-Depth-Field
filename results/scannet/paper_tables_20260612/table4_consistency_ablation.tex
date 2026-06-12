@@ -5,8 +5,8 @@
 \toprule
 Method & Frames & Pixels & MAE $\downarrow$ & RMSE $\downarrow$ & AbsRel $\downarrow$ & $\delta<1.05$ $\uparrow$ & $\delta<1.10$ $\uparrow$ & $\delta<1.25$ $\uparrow$ \\
 \midrule
-M2 masked-only & 348 & 2132435 & 0.00993 & 0.03510 & 0.00609 & 0.99216 & 0.99456 & 0.99706 \\
-M2 + consistency & 348 & 2132435 & 0.00998 & 0.03496 & 0.00607 & 0.99181 & 0.99444 & 0.99697 \\
+ScanNet finetuned with random-mask supervision & 348 & 2132435 & 0.00993 & 0.03510 & 0.00609 & 0.99216 & 0.99456 & 0.99706 \\
+ScanNet finetuned + multiview consistency & 348 & 2132435 & 0.00998 & 0.03496 & 0.00607 & 0.99181 & 0.99444 & 0.99697 \\
 \bottomrule
 \end{tabular}
 \caption{ScanNet all-view 3D heldout consistency ablation. Both variants use the same 348 frames and 2,132,435 heldout pixels.}

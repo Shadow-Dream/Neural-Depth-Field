@@ -1,3 +1,3 @@
 method,frames,pixels,mae,rmse,absrel,delta_1p05,delta_1p10,delta_1p25,method_id
-M2 masked-only,348,2132435,0.00993,0.03510,0.00609,0.99216,0.99456,0.99706,M2_masked_only_s20_e2_clean
-M2 + consistency,348,2132435,0.00998,0.03496,0.00607,0.99181,0.99444,0.99697,M2_consistency_s20_e2_w005_clean
+ScanNet finetuned with random-mask supervision,348,2132435,0.00993,0.03510,0.00609,0.99216,0.99456,0.99706,M2_masked_only_s20_e2_clean
+ScanNet finetuned + multiview consistency,348,2132435,0.00998,0.03496,0.00607,0.99181,0.99444,0.99697,M2_consistency_s20_e2_w005_clean

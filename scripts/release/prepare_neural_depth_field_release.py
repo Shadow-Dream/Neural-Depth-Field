@@ -2,8 +2,8 @@
 """Prepare the Neural Depth Field paper-release tree.
 
 The GitHub tree contains code, docs, manifests, and small result artifacts.
-Large checkpoints and dense completion arrays are staged separately for the
-Hugging Face model repository.
+The Birmingham checkpoint is staged separately for the Hugging Face model
+repository; ScanNet checkpoints are omitted from the public artifact upload.
 """
 
 from __future__ import annotations
@@ -323,9 +323,9 @@ def github_readme() -> str:
     table1 = read_table_md("table1_all_view_3d_heldout_main.md")
     table2 = read_table_md("table2_partial_view_2d_heldout.md")
     table4 = read_table_md("table4_consistency_ablation.md")
-    return f"""# Neural Depth Field
+    return f"""# Depth Estimators Are Implicit Neural Fields for 3D Scene Geometry Inpainting and Reconstruction
 
-Code release for **Mono-Depth Estimators Are Scene-level Implicit Fields: Case Study of RGB-D Satellite Image Inpainting**.
+Code release for **Depth Estimators Are Implicit Neural Fields for 3D Scene Geometry Inpainting and Reconstruction**.
 
 This repository contains the paper-release scripts for:
 
@@ -333,11 +333,15 @@ This repository contains the paper-release scripts for:
 - ScanNet cross-dataset generalization with all-view 3D heldout masks and partial-view 2D heldout masks;
 - evaluation tables, manifests, and lightweight result previews.
 
-Large checkpoints and dense completion arrays are hosted on Hugging Face:
+The Birmingham finetuned checkpoint is hosted on Hugging Face:
 
 ```bash
-huggingface-cli download Behavia/NeuralDepthField --local-dir checkpoints_and_results
+huggingface-cli download Behavia/NeuralDepthField \
+  checkpoints/birmingham/d2_overlap_consistency_epoch015.ckpt \
+  --local-dir checkpoints_and_results
 ```
+
+ScanNet checkpoints are intentionally not uploaded because the per-scene finetunes are tens of GB even for a single protocol. The release keeps the ScanNet preprocessing, training, evaluation scripts, and paper tables in GitHub.
 
 ## Repository Layout
 
@@ -379,11 +383,38 @@ Validated training environments:
 - Local smoke machine: Python `/data/clawdex-cityrepair/envs/infinidepth-py310/bin/python`, PyTorch `2.5.1+cu121`, RTX 4090.
 - Pro 6000 training machine: Python `/data/data_jyz/uav/envs/infinidepth-py312-cu128/bin/python`, PyTorch `2.11.0+cu128`, RTX PRO 6000 Blackwell.
 
-The Pro 6000 environment is the canonical environment for the released ScanNet finetunes. Prefer independent single-GPU jobs on available GPUs and run scene/ablation variants in parallel when memory and I/O allow it.
+The Pro 6000 environment is the canonical environment for the Birmingham checkpoint and ScanNet finetuning runs. Prefer independent single-GPU jobs on available GPUs when collecting per-scene ScanNet experiments.
 
-## Data
+## Birmingham Result
 
-Birmingham artifacts are released as generated completion arrays and previews on Hugging Face. ScanNet uses the 2D ScanNet layout:
+The Birmingham release checkpoint is:
+
+```text
+checkpoints/birmingham/d2_overlap_consistency_epoch015.ckpt
+```
+
+It is the InfiniDepth depth-sensor model finetuned on Birmingham satellite RGB-D windows with overlap consistency. The key Birmingham depth-completion results are height MAE in meters; lower is better.
+
+| Evaluation protocol | Baseline MAE | Released checkpoint MAE | Reduction |
+| --- | ---: | ---: | ---: |
+| Structured missing-region masks | 0.5842 | 0.3111 | 46.7% |
+| Realistic invalid-mask transfer | 0.3347 | 0.2226 | 33.5% |
+| Paired-window overlap consistency | 0.2398 | 0.0880 | 63.3% |
+
+The overlap-consistency continuation also improves the strongest finetuned baseline from 0.3208 to 0.3111 on structured masks, from 0.2249 to 0.2226 on realistic hole-transfer masks, and from 0.1085 to 0.0880 on the paired-window consistency benchmark.
+
+Preview artifacts included in this repository:
+
+- `results/birmingham/01_global_raw_vs_completed.png`
+- `results/birmingham/completed_height_preview_1_8.png`
+- `results/birmingham/sample00_srcwin0327_r09216_11264_c08448_10496_original_raw_2048.png`
+- `results/birmingham/sample00_srcwin0327_r09216_11264_c08448_10496_sliding_completed_2048.png`
+
+The dense full-resolution Birmingham RGB-D arrays are not committed to GitHub. The release scripts record the exact local output paths used to generate them.
+
+## ScanNet Workflow
+
+ScanNet uses the 2D ScanNet layout:
 
 ```text
 scannet_2d/
@@ -403,22 +434,20 @@ disparity = 1.0 / depth_m
 
 RGB is resized/aligned to depth resolution before InfiniDepth training/evaluation.
 
-## ScanNet Workflow
-
 ```bash
 python scripts/scannet/01_build_scannet_frame_manifest.py
 python scripts/scannet/02_generate_scannet_3d_heldout_masks.py
 python scripts/scannet/05_generate_scannet_partial_view_masks.py
 
 # Training launch template for Pro 6000.
-bash scripts/scannet/04_launch_pro6000_m2_parallel.sh
+bash scripts/scannet/04_launch_pro6000_scannet_parallel.sh
 
 python scripts/scannet/03_eval_scannet_heldout_infinidepth.py --help
 python scripts/scannet/06_make_paper_tables.py
 python scripts/scannet/07_make_artifact_manifest.py
 ```
 
-M0 and M1 are completed baselines. The ScanNet release focuses on M2 per-scene finetuning and the consistency-loss ablation.
+The ScanNet comparison reports the original InfiniDepth checkpoint and per-scene ScanNet finetuning. Birmingham-finetuned weights are not used as a ScanNet baseline because that cross-domain checkpoint is not a meaningful comparison for indoor RGB-D scans.
 
 ## Main Results
 
@@ -435,16 +464,6 @@ M0 and M1 are completed baselines. The ScanNet release focuses on M2 per-scene f
 {table4}
 
 The current consistency loss is a mixed ablation: it slightly improves RMSE/AbsRel but is not uniformly better on MAE and delta metrics.
-
-## Birmingham Release Artifacts
-
-The Hugging Face release includes:
-
-- Birmingham D2 finetuned checkpoint: `checkpoints/birmingham/d2_overlap_consistency_epoch015.ckpt`
-- completed full-resolution RGB: `results/birmingham/completed_rgb/rgb_canvas.png`
-- completed metric depth: `results/birmingham/completed_depth/stage3_d2_fixed_window_completed_depth_m.npy`
-- completed metric height: `results/birmingham/completed_height/stage3_d2_fixed_window_completed_height_m.npy`
-- completion summary and preview images.
 
 ## Citation
 

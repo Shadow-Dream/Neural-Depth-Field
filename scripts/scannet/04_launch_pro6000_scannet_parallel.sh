@@ -9,7 +9,7 @@ PRETRAINED=$INF/checkpoints/depth/infinidepth_depthsensor.ckpt
 DATA_CFG=training/exp_configs/components/data/train/infinidepth_train_scannet_ndf_smoke_ft.yaml
 DEFAULT_HELDOUT_SUMMARY=$ROOT/outputs/scannet/ndf_generalization_v1/masks_3d/heldout3d_s5_f50_candidate_v1/summary.json
 
-RUN_NAME=${RUN_NAME:-m2_scannet_consistency_s5_e2_v1}
+RUN_NAME=${RUN_NAME:-scannet_consistency_s5_e2_v1}
 OUT=$ROOT/outputs/scannet/ndf_generalization_v1/pro6000_runs/$RUN_NAME
 WORKSPACE=$OUT/workspace
 EPOCHS=${EPOCHS:-2}
@@ -49,7 +49,7 @@ mkdir -p "$OUT/logs" "$OUT/pids" "$WORKSPACE" "$COMMON"
 run_job() {
   local gpu="$1"
   local scene="$2"
-  local exp="M2_${scene}_consistency_e${EPOCHS}_q${SAMPLE_Q}_cq${CONSISTENCY_Q}_w${CONSISTENCY_WEIGHT}"
+  local exp="scannet_${scene}_consistency_e${EPOCHS}_q${SAMPLE_Q}_cq${CONSISTENCY_Q}_w${CONSISTENCY_WEIGHT}"
   local log="$OUT/logs/${exp}.log"
   local ckpt_dir="$WORKSPACE/outputs/infinidepth_depthsensor/$exp/checkpoints"
 

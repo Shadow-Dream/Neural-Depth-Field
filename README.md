@@ -1,6 +1,6 @@
-# Neural Depth Field
+# Depth Estimators Are Implicit Neural Fields for 3D Scene Geometry Inpainting and Reconstruction
 
-Code release for **Mono-Depth Estimators Are Scene-level Implicit Fields: Case Study of RGB-D Satellite Image Inpainting**.
+Code release for **Depth Estimators Are Implicit Neural Fields for 3D Scene Geometry Inpainting and Reconstruction**.
 
 This repository contains the paper-release scripts for:
 
@@ -68,19 +68,15 @@ The Birmingham release checkpoint is:
 checkpoints/birmingham/d2_overlap_consistency_epoch015.ckpt
 ```
 
-It is the InfiniDepth depth-sensor model finetuned on Birmingham satellite RGB-D windows with overlap consistency. The final full-scene completion run used this checkpoint and processed:
+It is the InfiniDepth depth-sensor model finetuned on Birmingham satellite RGB-D windows with overlap consistency. The key Birmingham depth-completion results are height MAE in meters; lower is better.
 
-| Quantity | Value |
-| --- | ---: |
-| Processed windows | 1,520 |
-| Batches | 254 |
-| GPUs | 6 |
-| Prompt points per window | 1,500 |
-| Original invalid pixels | 9,124,004 |
-| KNN prefilled pixels | 1,407,048 |
-| Remaining target pixels after KNN prefill | 13,474,897 |
-| Filled target pixels | 13,474,897 |
-| Unfilled target pixels | 0 |
+| Evaluation protocol | Baseline MAE | Released checkpoint MAE | Reduction |
+| --- | ---: | ---: | ---: |
+| Structured missing-region masks | 0.5842 | 0.3111 | 46.7% |
+| Realistic invalid-mask transfer | 0.3347 | 0.2226 | 33.5% |
+| Paired-window overlap consistency | 0.2398 | 0.0880 | 63.3% |
+
+The overlap-consistency continuation also improves the strongest finetuned baseline from 0.3208 to 0.3111 on structured masks, from 0.2249 to 0.2226 on realistic hole-transfer masks, and from 0.1085 to 0.0880 on the paired-window consistency benchmark.
 
 Preview artifacts included in this repository:
 
@@ -119,7 +115,7 @@ python scripts/scannet/02_generate_scannet_3d_heldout_masks.py
 python scripts/scannet/05_generate_scannet_partial_view_masks.py
 
 # Training launch template for Pro 6000.
-bash scripts/scannet/04_launch_pro6000_m2_parallel.sh
+bash scripts/scannet/04_launch_pro6000_scannet_parallel.sh
 
 python scripts/scannet/03_eval_scannet_heldout_infinidepth.py --help
 python scripts/scannet/06_make_paper_tables.py
