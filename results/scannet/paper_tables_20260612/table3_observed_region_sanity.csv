@@ -1,3 +1,0 @@
-method,frames,pixels,mae,rmse,absrel,delta_1p05,delta_1p10,delta_1p25,method_id
-InfiniDepth pretrained,979,298282115,0.01698,0.06681,0.00803,0.98693,0.99080,0.99507,M0_pretrained_observed_partial2d_s20
-ScanNet per-scene finetuned,979,298282115,0.01466,0.05350,0.00666,0.99019,0.99364,0.99688,M2_observed_partial2d_s20_e2
